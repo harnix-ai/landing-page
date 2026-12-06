@@ -42,7 +42,12 @@ export default function robots(): MetadataRoute.Robots {
     ],
     // The docs app (harnix-ai/harnix, proxied in at /docs) publishes its own
     // sitemap; robots.txt only exists at the domain root, so it is listed here.
-    sitemap: [`${siteConfig.url}/sitemap.xml`, `${siteConfig.url}/docs/sitemap.xml`],
+    sitemap: [
+      `${siteConfig.url}/sitemap.xml`,
+      `${siteConfig.url}/docs/sitemap.xml`,
+      // The Connect docs (harnix-ai/connect, proxied in at /docs/connect).
+      `${siteConfig.url}/docs/connect/sitemap.xml`,
+    ],
     host: siteConfig.url,
   };
 }
