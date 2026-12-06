@@ -39,6 +39,8 @@ export async function GET() {
     `- [Harnix docs (English)](${siteConfig.url}/docs/en): guides for the console, agents, connectors (MCP), the chat widget and the API reference`,
     `- [llms.txt của tài liệu](${siteConfig.url}/docs/llms.txt): the docs' own index for language models`,
     `- [llms-full.txt](${siteConfig.url}/docs/llms-full.txt): the full docs as one Markdown file`,
+    `- [Tài liệu Connect](${siteConfig.url}/docs/connect/): biến API có sẵn thành máy chủ MCP cho agent, không cần code; llms.txt riêng ở /docs/connect/llms.txt`,
+    `- [Connect docs (English)](${siteConfig.url}/docs/connect/en/): turn an existing API into an MCP server for agents, no code`,
     "",
     "## Blog (tiếng Việt)",
     "",

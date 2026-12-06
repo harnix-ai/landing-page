@@ -8,6 +8,32 @@ import type { NextConfig } from "next";
  */
 const docsOrigin = process.env.DOCS_ORIGIN?.replace(/\/$/, "");
 
+/**
+ * The Connect docs are another static Fumadocs app (repo harnix-ai/connect,
+ * `docs-site/`, `basePath: "/docs/connect"`), hosted as the Cloudflare Worker
+ * `connect-docs`. They own /docs/connect/*, so their rules sit ahead of the
+ * Harnix docs' /docs/* rules below. Default: the Worker's workers.dev origin.
+ */
+const connectDocsOrigin = (
+  process.env.CONNECT_DOCS_ORIGIN ?? "https://connect-docs.le-quoc-trung.workers.dev"
+).replace(/\/$/, "");
+
+/** Same rule shapes as the Harnix docs (files, slash forms), under /docs/connect. */
+const connectDocsRewrites = connectDocsOrigin
+  ? [
+      { source: "/docs/connect/_next/:path*", destination: `${connectDocsOrigin}/docs/connect/_next/:path*` },
+      { source: "/docs/connect/api/:path*", destination: `${connectDocsOrigin}/docs/connect/api/:path*` },
+      {
+        source: "/docs/connect/:path((?:.*/)?[^/]+\\.[A-Za-z0-9]+)",
+        destination: `${connectDocsOrigin}/docs/connect/:path`,
+      },
+      { source: "/docs/connect/", destination: `${connectDocsOrigin}/docs/connect/` },
+      { source: "/docs/connect/:path*/", destination: `${connectDocsOrigin}/docs/connect/:path*/` },
+      { source: "/docs/connect", destination: `${connectDocsOrigin}/docs/connect/` },
+      { source: "/docs/connect/:path*", destination: `${connectDocsOrigin}/docs/connect/:path*` },
+    ]
+  : [];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
@@ -50,8 +76,13 @@ nextConfig.redirects = async () => [
     : []),
 ];
 
-if (docsOrigin) {
-  nextConfig.rewrites = async () => [
+nextConfig.rewrites = async () => [
+  ...connectDocsRewrites,
+  ...(docsOrigin ? harnixDocsRewrites(docsOrigin) : []),
+];
+
+function harnixDocsRewrites(docsOrigin: string) {
+  return [
     // Files first. On Vercel the slash rule below also catches /docs/x and
     // forwards it as /docs/x/ — fine for pages, a 404 for files (CSS, JS,
     // fonts, llms.txt, sitemap.xml, the search index). These never take a
