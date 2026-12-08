@@ -19,6 +19,7 @@ export function Footer() {
       : { label: c.nav.faq.label, href: localizeHref(lang, "/#hoi-dap") },
     { label: c.nav.blog.label, href: localizeHref(lang, "/blog") },
     { label: c.nav.docs.label, href: docsHref },
+    ...(siteConfig.connectDocsUrl[lang] ? [{ label: c.nav.connectDocs.label, href: siteConfig.connectDocsUrl[lang] }] : []),
     { label: c.footer.partner, href: localizeHref(lang, "/#demo") },
     { label: "LinkedIn", href: siteConfig.social.linkedin, external: true },
     { label: "Facebook", href: siteConfig.social.facebook, external: true },

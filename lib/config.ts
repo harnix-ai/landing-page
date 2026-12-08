@@ -149,6 +149,15 @@ export const siteConfig = {
     en: env(process.env.NEXT_PUBLIC_DOCS_URL_EN) ?? "",
   },
 
+  /**
+   * The Connect docs (harnix-ai/connect), served at /docs/connect by the
+   * rewrite in next.config.ts. Shown only where the Harnix docs link is live.
+   */
+  connectDocsUrl: {
+    vi: env(process.env.NEXT_PUBLIC_DOCS_URL_VI) ? "/docs/connect/" : "",
+    en: env(process.env.NEXT_PUBLIC_DOCS_URL_EN) ? "/docs/connect/en/" : "",
+  },
+
   /** GA4 measurement ID ("G-XXXXXXXXXX"). Empty skips loading gtag entirely. */
   gaMeasurementId: env(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID) ?? "",
 } as const;

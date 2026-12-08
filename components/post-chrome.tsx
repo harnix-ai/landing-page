@@ -218,6 +218,7 @@ export function MobilePostChrome({
   };
 
   const docsHref = siteConfig.docsUrl[lang];
+  const connectDocsHref = siteConfig.connectDocsUrl[lang];
   // Same rule as the desktop nav: "Bảng giá" only while pricing is on, "Hỏi đáp" otherwise.
   const thirdItem = siteConfig.pricingEnabled
     ? { href: localizeHref(lang, "/#bang-gia"), ...c.nav.pricing }
@@ -390,6 +391,19 @@ export function MobilePostChrome({
               </span>
               <span className="text-[20px] text-accent-on-night">↗</span>
             </a>
+            {connectDocsHref && (
+              <a
+                href={connectDocsHref}
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-between border-t border-night-rule py-4 text-white hover:text-white rounded-lg focus-visible:outline-2 focus-visible:outline-accent-on-night"
+              >
+                <span className="flex flex-col gap-[3px]">
+                  <span className="text-[17px] font-semibold">{c.nav.connectDocs.label}</span>
+                  <span className="text-[13px] text-on-night-muted">{c.nav.connectDocs.desc}</span>
+                </span>
+                <span className="text-[20px] text-accent-on-night">↗</span>
+              </a>
+            )}
           </div>
 
           <div className="mt-auto px-4 pt-4">

@@ -95,6 +95,7 @@ export function Header({ page = "home", translations }: { page?: "home" | "blog"
   const current = onHome ? spied : "blog";
 
   const docsHref = siteConfig.docsUrl[lang];
+  const connectDocsHref = siteConfig.connectDocsUrl[lang];
   const otherLang = lang === "vi" ? "en" : "vi";
   const translation = translations?.find(t => t.locale === otherLang);
   const otherHref = translations ? (translation ? localizeHref(otherLang, `/blog/${translation.slug}`) : localizeHref(otherLang, "/blog")) : localizeHref(otherLang, toViPath(pathname));
@@ -171,6 +172,18 @@ export function Header({ page = "home", translations }: { page?: "home" | "blog"
                     <span className="text-[11px] font-medium">· {c.nav.docsSoon}</span>
                   </span>
                 )}
+                {connectDocsHref && (
+                  <a
+                    href={connectDocsHref}
+                    title={c.nav.connectDocs.desc}
+                    className="flex h-11 items-center gap-1 rounded-xl px-[10px] text-[14px] font-semibold whitespace-nowrap text-on-night2 transition-colors hover:bg-night-hover hover:text-white"
+                  >
+                    Connect
+                    <span aria-hidden="true" className="text-[12px] text-on-night-muted">
+                      ↗
+                    </span>
+                  </a>
+                )}
                 <a
                   href={otherHref}
                   hrefLang={otherLang}
@@ -228,6 +241,15 @@ export function Header({ page = "home", translations }: { page?: "home" | "blog"
                   <span className="text-[19px] font-semibold text-on-night-faint">{c.nav.docs.label}</span>
                   <span className="text-[14px] text-on-night-faint">{c.nav.docsSoon}</span>
                 </div>
+              )}
+              {connectDocsHref && (
+                <MenuLink
+                  href={connectDocsHref}
+                  label={c.nav.connectDocs.label}
+                  desc={c.nav.connectDocs.desc}
+                  external
+                  onClick={close}
+                />
               )}
               <MenuLink href={otherHref} label={c.nav.other.label} desc={c.nav.other.desc} external onClick={close} />
             </div>
@@ -290,6 +312,7 @@ function MobileHeader({ page, current, translations }: { page: "home" | "blog"; 
   useFocusTrap(open, menuRef, close);
 
   const docsHref = siteConfig.docsUrl[lang];
+  const connectDocsHref = siteConfig.connectDocsUrl[lang];
   const otherLang = lang === "vi" ? "en" : "vi";
   const translation = translations?.find(t => t.locale === otherLang);
   const otherHref = translations ? (translation ? localizeHref(otherLang, `/blog/${translation.slug}`) : localizeHref(otherLang, "/blog")) : localizeHref(otherLang, toViPath(pathname));
@@ -303,6 +326,9 @@ function MobileHeader({ page, current, translations }: { page: "home" | "blog"; 
       desc: docsHref ? c.nav.docs.desc : c.nav.docsSoon,
       external: true,
     },
+    ...(connectDocsHref
+      ? [{ id: "connect-docs", href: connectDocsHref, ...c.nav.connectDocs, external: true }]
+      : []),
   ];
 
   return (
