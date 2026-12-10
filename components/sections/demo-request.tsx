@@ -16,7 +16,7 @@ const STEP_FIELDS: PartnerField[][] = [["name", "phone"], ["email", "company"], 
 /**
  * "Sẵn sàng giao việc cho AI?" — the demo request, which is also the design
  * partner application. Posts to `/api/partner`, which validates again and
- * forwards the lead to `LEADS_WEBHOOK_URL` (the leads Sheet).
+ * forwards the lead to `LEADS_WEBHOOK_URL` (Harnix Growth).
  *
  * Desktop keeps the single-page form. Below 768px it is a 3-step wizard that
  * still submits the same payload.

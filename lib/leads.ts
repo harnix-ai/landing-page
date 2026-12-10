@@ -39,18 +39,21 @@ function buildEnvelope(
 }
 
 /**
- * Delivers one lead as a JSON envelope.
+ * Delivers one lead as a JSON envelope to Harnix Growth (`POST LEADS_WEBHOOK_URL`,
+ * normally `https://<growth-domain>/webhooks/landing`), which stores it once per
+ * `eventId` and answers 2xx only after it is saved.
  *
- * No CRM is wired up yet, so the default is to POST to `LEADS_WEBHOOK_URL`
- * (a Google Apps Script Web App is the expected receiver, but anything that
- * accepts JSON works). `LEADS_WEBHOOK_SECRET`, if set, travels as the
- * `webhookSecret` field in the body rather than a header — an Apps Script
- * Web App reads `e.postData.contents` and has no convenient way to check a
- * custom header, so the shared secret has to live where the script can see
- * it. Without `LEADS_WEBHOOK_URL` the lead is logged server-side and the
- * caller still gets a success — there is nowhere to fail to deliver to yet.
- * With it set, a timeout, a network error or a non-2xx response all throw;
- * the caller is responsible for not reporting success when this rejects.
+ * The shared secret `LEADS_WEBHOOK_SECRET` travels as
+ * `Authorization: Bearer <secret>`, never in the body.
+ *
+ * In production both variables are required: without them this throws, so the
+ * form shows an error instead of a success that loses the lead. Outside
+ * production a missing URL only logs the event type and id (never the
+ * visitor's details) and succeeds, so the forms work in local development.
+ *
+ * A timeout, a network error or a non-2xx response all throw
+ * `LeadDeliveryError`, whose message never carries the visitor's details; the
+ * caller must not report success when this rejects.
  */
 export async function deliverLead(params: {
   eventType: LeadEventType;
@@ -60,15 +63,25 @@ export async function deliverLead(params: {
 }): Promise<void> {
   const { eventType, page, locale, payload } = params;
   const envelope = buildEnvelope(eventType, page, locale, payload);
+  const production = process.env.NODE_ENV === "production";
 
   const url = process.env.LEADS_WEBHOOK_URL;
+  const secret = process.env.LEADS_WEBHOOK_SECRET ?? "";
   if (!url) {
-    console.info("[harnix] lead received (no LEADS_WEBHOOK_URL set)", envelope);
+    if (production) {
+      throw new LeadDeliveryError("LEADS_WEBHOOK_URL is not set");
+    }
+    console.info(
+      `[harnix] lead not delivered (no LEADS_WEBHOOK_URL set): ${envelope.eventType} ${envelope.eventId}`,
+    );
     return;
   }
+  if (!secret && production) {
+    throw new LeadDeliveryError("LEADS_WEBHOOK_SECRET is not set");
+  }
 
-  const secret = process.env.LEADS_WEBHOOK_SECRET ?? "";
-  const body = JSON.stringify({ ...envelope, webhookSecret: secret });
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (secret) headers.Authorization = `Bearer ${secret}`;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), WEBHOOK_TIMEOUT_MS);
@@ -77,8 +90,8 @@ export async function deliverLead(params: {
   try {
     res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body,
+      headers,
+      body: JSON.stringify(envelope),
       signal: controller.signal,
     });
   } catch (error) {

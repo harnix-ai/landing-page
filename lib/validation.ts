@@ -15,7 +15,8 @@ export type PartnerField = "name" | "phone" | "email" | "company" | "want";
 
 /**
  * The demo-request lead. These keys are the payload delivered to
- * `LEADS_WEBHOOK_URL` (the leads Sheet), so renaming one renames a column.
+ * `LEADS_WEBHOOK_URL` (Harnix Growth reads them by name), so renaming one
+ * needs the same change in Growth.
  */
 export type PartnerSubmission = {
   name: string;
