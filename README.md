@@ -90,9 +90,14 @@ tool, so the states it faked are now real:
   and server-error states from the response;
 - the demo's coming-soon / ready split is `NEXT_PUBLIC_DEMO_STATUS`.
 
-**Leads have no CRM yet.** `lib/leads.ts` POSTs each submission to
-`LEADS_WEBHOOK_URL` if set, and otherwise logs it server-side while still
-returning success. Swap that one function for the real integration.
+**Leads go to Harnix Growth.** `lib/leads.ts` POSTs each submission as a JSON
+envelope (`schemaVersion`, `eventId`, `eventType`, `occurredAt`, `page`,
+`locale`, `payload`) to `LEADS_WEBHOOK_URL` (Growth's `/webhooks/landing`),
+with `LEADS_WEBHOOK_SECRET` as `Authorization: Bearer <secret>`. Growth stores
+each `eventId` once and answers 2xx only after saving; any other outcome makes
+the form show an error. In production both variables are required, so a
+missing one is an error rather than a lost lead; in development an unset URL
+only logs the event id. `npm test` runs the tests for it (Vitest).
 
 **Accessibility.** The tabs, accordion, segmented controls and form errors carry
 real ARIA (`role="tablist"`, `aria-expanded`, `aria-pressed`, `aria-invalid` +
