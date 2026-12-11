@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { FloatingActions } from "@/components/floating-actions";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
@@ -11,7 +11,7 @@ import { postCopy, type Post } from "@/content/posts";
 import { siteConfig } from "@/lib/config";
 import { formatDate, getCopy, readingTime, type Lang } from "@/lib/copy";
 import { localizeHref } from "@/lib/i18n";
-import { getAllPosts, getPost } from "@/lib/posts";
+import { crossLocalePostHref, getAllPosts, getPost } from "@/lib/posts";
 import { absoluteUrl } from "@/lib/seo";
 
 async function relatedPosts(current: Post, lang: Lang): Promise<Post[]> {
@@ -24,7 +24,12 @@ function MobileRelatedCard({ post }: { post: Post; lang: Lang }) {
 /** Shared shell for `/blog/[slug]` and `/en/blog/[slug]` — `getPost` resolves the right-language title/body, using published translations. */
 export async function BlogPostPage({ lang, slug }: { lang: Lang; slug: string }) {
   const result = await getPost(lang, slug);
-  if (!result) notFound();
+  if (!result) {
+    // A slug from the other locale (e.g. /en/blog/<vi-slug>): send it to the real post.
+    const moved = await crossLocalePostHref(lang, slug);
+    if (moved) permanentRedirect(moved);
+    notFound();
+  }
 
   const c = getCopy(lang);
   const { post, title, excerpt, html, headings } = result;
@@ -318,7 +323,7 @@ export async function BlogPostPage({ lang, slug }: { lang: Lang; slug: string })
 
       {/* Desktop Footer (≥ 768px) */}
       <div className="max-md:hidden">
-        <Footer />
+        <Footer translations={post.translations} />
       </div>
 
       {/* Desktop Floating Actions (≥ 768px) */}

@@ -10,7 +10,7 @@ const copy = getCopy("en");
 export const metadata: Metadata = buildPageMetadata({
   lang: "en",
   path: "/blog",
-  title: copy.blogIndex.title,
+  title: copy.blogIndex.seoTitle,
   description: copy.blogIndex.sub,
 });
 

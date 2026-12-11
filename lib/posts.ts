@@ -2,6 +2,7 @@ import "server-only";
 import { fetchPosts, fetchPost, type ApiPost } from "@/lib/cms";
 import type { Post } from "@/content/posts";
 import type { Lang } from "@/lib/copy";
+import { localizeHref } from "@/lib/i18n";
 
 function toPost(post: ApiPost): Post {
   return {
@@ -42,4 +43,21 @@ export async function getPost(lang: Lang, slug: string) {
   const data = await fetchPost(lang, slug);
   if (!data) return null;
   return { post: toPost(data), title: data.title, excerpt: data.excerpt, html: data.html, headings: extractHeadings(data.html) };
+}
+
+/**
+ * Where a blog URL with the other locale's slug should go — `/en/blog/<vi-slug>` or
+ * `/blog/<en-slug>` — or null when the slug is no post in either locale. Prefers the post's
+ * translation in the locale the URL asked for, else the post in its own locale. Search Console
+ * listed about a hundred such URLs as 404 (an old footer language link built them); a
+ * permanent redirect hands them, and any link out there, to the real post.
+ */
+export async function crossLocalePostHref(lang: Lang, slug: string): Promise<string | null> {
+  const otherLang: Lang = lang === "vi" ? "en" : "vi";
+  const data = await fetchPost(otherLang, slug);
+  if (!data) return null;
+  const translation = data.translations.find(t => t.locale === lang);
+  return translation
+    ? localizeHref(lang, `/blog/${translation.slug}`)
+    : localizeHref(otherLang, `/blog/${data.slug}`);
 }

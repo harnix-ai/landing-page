@@ -10,7 +10,7 @@ const copy = getCopy("vi");
 export const metadata: Metadata = buildPageMetadata({
   lang: "vi",
   path: "/",
-  title: `Harnix — ${copy.meta.title}`,
+  title: copy.meta.seoTitle,
   description: copy.meta.description,
 });
 
