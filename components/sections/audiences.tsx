@@ -4,10 +4,21 @@ import type { ReactNode } from "react";
 import { useSite } from "@/components/providers";
 import { btn, Container, sectionPad, SnapRow } from "@/components/ui";
 import { siteConfig } from "@/lib/config";
+import type { Lang } from "@/lib/copy";
 import { localizeHref } from "@/lib/i18n";
 
-/** The post the developer group and the Run callout both point at. */
-export const RUN_POST_PATH = "/blog/moi-cau-tra-loi-la-mot-run";
+/**
+ * The post the developer group and the Run callout both point at. The two
+ * locales of a post have different slugs, so each language links its own.
+ */
+const RUN_POST_SLUG: Record<Lang, string> = {
+  vi: "vi-sao-moi-cau-tra-loi-cua-agent-la-mot-run",
+  en: "why-every-agent-answer-is-a-run",
+};
+
+export function runPostHref(lang: Lang): string {
+  return localizeHref(lang, `/blog/${RUN_POST_SLUG[lang]}`);
+}
 
 /**
  * "Quản AI như quản một nhân viên giỏi" — one paper section, two clearly
@@ -114,7 +125,7 @@ export function Audiences() {
               {a.docsCta}
             </a>
           )}
-          <a href={localizeHref(lang, RUN_POST_PATH)} className={`${btn.outline} h-[52px] text-[16px]`}>
+          <a href={runPostHref(lang)} className={`${btn.outline} h-[52px] text-[16px]`}>
             {a.runPostCta}
           </a>
         </div>
@@ -179,7 +190,7 @@ export function Audiences() {
                 {a.docsCta}
               </a>
             )}
-            <a href={localizeHref(lang, RUN_POST_PATH)} className={`${btn.outline} h-[52px] px-[22px] text-[16px]`}>
+            <a href={runPostHref(lang)} className={`${btn.outline} h-[52px] px-[22px] text-[16px]`}>
               {a.runPostCta}
             </a>
           </div>
