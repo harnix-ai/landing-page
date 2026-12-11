@@ -1,10 +1,9 @@
 "use client";
 
-import { RUN_POST_PATH } from "@/components/sections/audiences";
+import { runPostHref } from "@/components/sections/audiences";
 import { useSite } from "@/components/providers";
 import { btn } from "@/components/ui";
 import { siteConfig } from "@/lib/config";
-import { localizeHref } from "@/lib/i18n";
 
 /** "Đội kỹ thuật của bạn sẽ muốn đọc phần này" — the hand-off under the Run story. */
 export function DevCallout() {
@@ -21,7 +20,7 @@ export function DevCallout() {
             <span className="text-[15px] leading-[1.6] text-on-night3 md:text-[16px]">{d.body}</span>
           </div>
           <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:justify-start md:gap-[10px] min-[760px]:md:justify-end">
-            <a href={localizeHref(lang, RUN_POST_PATH)} className={`${btn.ghost} h-[50px] px-5 text-[15px]`}>
+            <a href={runPostHref(lang)} className={`${btn.ghost} h-[50px] px-5 text-[15px]`}>
               {d.post}
             </a>
             {docsHref && (
