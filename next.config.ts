@@ -55,14 +55,31 @@ const nextConfig: NextConfig = {
  * take effect in production (the old URLs kept answering 404 after the deploy), and the
  * destination under /docs is served whatever the variable says.
  */
+const legacyDocsSections = ["build", "integrate", "console", "api-reference", "resources", "security"];
+
 const legacyDocsRedirects = [
-  ...["build", "integrate", "console", "api-reference"].map((section) => ({
+  // Pages that moved section since; ahead of the generic rules, which would send them to a 404.
+  { source: "/build/agent-templates", destination: "/docs/console/agent-templates/", permanent: true },
+  { source: "/en/build/agent-templates", destination: "/docs/en/console/agent-templates/", permanent: true },
+  ...legacyDocsSections.map((section) => ({
     source: `/${section}/:path+`,
     destination: `/docs/${section}/:path+/`,
     permanent: true,
   })),
+  // The English docs once answered under /en at the root too (/en/build/schedules …);
+  // Search Console lists about twenty of those as 404. Their pages now live under /docs/en.
+  ...legacyDocsSections.map((section) => ({
+    source: `/en/${section}/:path+`,
+    destination: `/docs/en/${section}/:path+/`,
+    permanent: true,
+  })),
   { source: "/concepts", destination: "/docs/concepts/", permanent: true },
   { source: "/quickstart", destination: "/docs/quickstart/", permanent: true },
+  { source: "/en/concepts", destination: "/docs/en/concepts/", permanent: true },
+  { source: "/en/quickstart", destination: "/docs/en/quickstart/", permanent: true },
+  // An old export's index pages.
+  { source: "/index", destination: "/", permanent: true },
+  { source: "/en/index", destination: "/en", permanent: true },
 ];
 
 nextConfig.redirects = async () => [
