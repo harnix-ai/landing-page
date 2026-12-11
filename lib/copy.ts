@@ -21,6 +21,8 @@ export const LANGS: Lang[] = ["vi", "en"];
 const vi = {
   meta: {
     title: "Giao việc cho AI. Nắm từng bước.",
+    /** The search-result title: what people type ("trợ lý AI cho doanh nghiệp"), then the promise. */
+    seoTitle: "Harnix — Trợ lý AI cho doanh nghiệp, thấy rõ từng bước",
     description:
       "Harnix giúp doanh nghiệp đưa trợ lý AI vào app sẵn có, và thấy rõ từng câu trả lời: AI đã đọc tài liệu nào, làm những bước gì, tốn bao nhiêu.",
     skip: "Tới nội dung chính",
@@ -286,6 +288,8 @@ const vi = {
 
   blogIndex: {
     title: "Nhật ký xây dựng Harnix",
+    /** The search-result title (the layout adds " — Harnix"); the page's own heading stays `title`. */
+    seoTitle: "Blog về AI agent và chatbot cho doanh nghiệp",
     sub: "Vì sao chúng tôi chọn từng giải pháp, kể lại bằng ngôn ngữ dễ hiểu — cho cả người làm kinh doanh lẫn đội kỹ thuật.",
     count: "{N} bài viết",
   },
@@ -435,6 +439,7 @@ export type Copy = typeof vi;
 const en: Copy = {
   meta: {
     title: "Hand work to AI. See every step.",
+    seoTitle: "Harnix — AI assistant for business apps, every step visible",
     description:
       "Harnix lets businesses put an AI assistant into the app they already have — and see every answer end to end: which documents it read, what steps it took, what it cost.",
     skip: "Skip to main content",
@@ -700,6 +705,7 @@ const en: Copy = {
 
   blogIndex: {
     title: "The Harnix build log",
+    seoTitle: "Blog on AI agents and chatbots for business",
     sub: "Why we chose each solution, explained in plain language — for business readers and engineers alike.",
     count: "{N} posts",
   },
