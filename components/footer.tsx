@@ -6,12 +6,27 @@ import { useSite } from "@/components/providers";
 import { siteConfig } from "@/lib/config";
 import { localizeHref, toViPath } from "@/lib/i18n";
 
-/** Tagline and links on top; the oversized "harnıx" wordmark, dot in accent, below. */
-export function Footer() {
+type Translation = { locale: "vi" | "en"; slug: string };
+
+/**
+ * Tagline and links on top; the oversized "harnıx" wordmark, dot in accent, below.
+ *
+ * `translations` is a blog post's list of published translations. A post's slug differs per
+ * locale, so the language link must point at the translation's own slug — swapping the /en
+ * prefix on the current path (what every other page does) sent Google to /en/blog/<vi-slug>
+ * and /blog/<en-slug>, about a hundred 404s in Search Console. Same rule as the header's switch.
+ */
+export function Footer({ translations }: { translations?: Translation[] } = {}) {
   const { c, lang } = useSite();
   const pathname = usePathname();
   const docsHref = siteConfig.docsUrl[lang];
   const otherLang = lang === "vi" ? "en" : "vi";
+  const translation = translations?.find(t => t.locale === otherLang);
+  const otherHref = translations
+    ? translation
+      ? localizeHref(otherLang, `/blog/${translation.slug}`)
+      : localizeHref(otherLang, "/blog")
+    : localizeHref(otherLang, toViPath(pathname));
 
   const links = [
     siteConfig.pricingEnabled
@@ -50,7 +65,7 @@ export function Footer() {
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3 text-[15px] text-on-night2">
             {linkEls}
             <a
-              href={localizeHref(otherLang, toViPath(pathname))}
+              href={otherHref}
               hrefLang={otherLang}
               className="transition-colors hover:text-accent-on-night"
             >
