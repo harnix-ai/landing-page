@@ -61,6 +61,15 @@ const legacyDocsRedirects = [
   // Pages that moved section since; ahead of the generic rules, which would send them to a 404.
   { source: "/build/agent-templates", destination: "/docs/console/agent-templates/", permanent: true },
   { source: "/en/build/agent-templates", destination: "/docs/en/console/agent-templates/", permanent: true },
+  // The Connect docs' resource pages (security, errors) once answered at the root too; the
+  // Harnix docs have no such pages, so the generic /resources rule below would 404 them.
+  ...["security", "errors"].flatMap((page) => [
+    { source: `/resources/${page}`, destination: `/docs/connect/resources/${page}/`, permanent: true },
+    { source: `/en/resources/${page}`, destination: `/docs/connect/en/resources/${page}/`, permanent: true },
+  ]),
+  // Same for the Connect guides (/guides/sign-in …); only the Connect docs have a guides section.
+  { source: "/guides/:path+", destination: "/docs/connect/guides/:path+/", permanent: true },
+  { source: "/en/guides/:path+", destination: "/docs/connect/en/guides/:path+/", permanent: true },
   ...legacyDocsSections.map((section) => ({
     source: `/${section}/:path+`,
     destination: `/docs/${section}/:path+/`,
@@ -82,8 +91,26 @@ const legacyDocsRedirects = [
   { source: "/en/index", destination: "/en", permanent: true },
 ];
 
+/**
+ * Sample posts from the first blog (markdown, before the CMS) that Google still lists as 404.
+ * Each goes to the live post on the same subject, or to the blog index when none exists.
+ */
+const legacyBlogRedirects = [
+  { from: "moi-cau-tra-loi-la-mot-run", vi: "/blog/vi-sao-moi-cau-tra-loi-cua-agent-la-mot-run", en: "/en/blog/why-every-agent-answer-is-a-run" },
+  {
+    from: "tach-du-lieu-tu-ngay-dau",
+    vi: "/blog/co-lap-du-lieu-chatbot-ai-giu-tai-lieu-moi-khach-hang-rieng",
+    en: "/en/blog/multi-tenant-ai-chatbots-keep-each-customers-data-separate",
+  },
+  { from: "console-khong-co-top-bar", vi: "/blog", en: "/en/blog" },
+].flatMap(({ from, vi, en }) => [
+  { source: `/blog/${from}`, destination: vi, permanent: true },
+  { source: `/en/blog/${from}`, destination: en, permanent: true },
+]);
+
 nextConfig.redirects = async () => [
   ...legacyDocsRedirects,
+  ...legacyBlogRedirects,
   // Catches anyone guessing the old locale-prefixed shape of the docs URLs.
   ...(docsOrigin
     ? [
